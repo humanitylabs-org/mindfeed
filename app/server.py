@@ -118,6 +118,9 @@ class H(BaseHTTPRequestHandler):
             return self.json({"days": FEED.done_days(), "goal": 3})
         if p == "/api/cards":
             return self.json({"cards": FEED.library()})
+        if p == "/api/saved-text":
+            # The shell's selection menu asks which apps take saved words (wizard.saved-text/1, wizard-ux#2186).
+            return self.json({"schema": "wizard.saved-text/1", "name": "MindFeed"})
         hit = STATIC.get("index.html" if p == "/" else p.lstrip("/"))
         if not hit:
             return self.json({"error": "not found"}, 404)
@@ -143,6 +146,19 @@ class H(BaseHTTPRequestHandler):
                                added_by=str(b.get("added_by") or "owner"), source_label=b.get("source_label", ""),
                                card_id=b.get("id", ""))
                 return self.json(out, 200 if out["updated"] else 201)
+            if p == "/api/saved-text":
+                # Words saved from the shell's selection menu (wizard-ux#2186): exact, never reworded, as a quote card
+                # by the agent that said them, linking back to the chat. The owner's shell only (box Origin + header).
+                if self.headers.get("X-Wizard-Save") != "1" or not self.headers.get("Origin"):
+                    return self.json({"error": "only this Wizard's owner can save words here"}, 403)
+                src = b.get("source") if isinstance(b.get("source"), dict) else {}
+                one = lambda v, n: " ".join(v.split())[:n] if isinstance(v, str) else ""
+                text = b.get("text")
+                if not isinstance(text, str):
+                    raise ValueError("text is required")
+                out = FEED.add(text=text, title=one(src.get("title"), 160), attribution=one(src.get("agent"), 160), kind="quote",
+                               added_by="owner", source_label="Saved from chats", href=one(src.get("url"), 2048))
+                return self.json({"ok": True, "id": out["card"]["id"], "updated": out["updated"]})
             if p == "/api/cards/archive":
                 return self.json({"archived": FEED.archive(str(b.get("id")))})
         except (KeyError, ValueError, TypeError) as e:
