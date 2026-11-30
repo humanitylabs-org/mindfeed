@@ -152,7 +152,7 @@ class Feed:
 
     # ---------- adding ----------
     def add(self, text: str, title: str = "", attribution: str = "", domain: str = "", kind: str = "idea",
-            note: str = "", added_by: str = "owner", source_label: str = "", card_id: str = "") -> dict:
+            note: str = "", added_by: str = "owner", source_label: str = "", card_id: str = "", href: str = "") -> dict:
         text = (text or "").strip()
         if len(text) < 3:
             raise ValueError("text is required")
@@ -164,7 +164,9 @@ class Feed:
             card = {"id": cid, "source": "own", "source_label": source_label or (added_by.strip().capitalize() if added_by != "owner" else "Your notes"),
                     "text": text, "title": title.strip()[:160], "attribution": attribution.strip()[:160],
                     "domain": (domain or attribution).strip()[:80], "kind": kind if kind in ("idea", "quote") else "idea",
-                    "note": note.strip()[:600], "added_by": added_by[:40], "added_at": now_iso(), "href": None}
+                    "note": note.strip()[:600], "added_by": added_by[:40], "added_at": now_iso(),
+                    # A link back to where the words came from (a saved chat, wizard-ux#2186): web addresses only.
+                    "href": href if isinstance(href, str) and len(href) <= 2048 and href.split(":", 1)[0] in ("http", "https") and "://" in href else None}
             existed = cid in s["cards"]
             if existed:
                 card["added_at"] = s["cards"][cid].get("added_at", card["added_at"])
