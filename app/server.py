@@ -194,11 +194,7 @@ import time as _sw_time
 from pathlib import Path as _SwPath
 from urllib.parse import urlsplit as _sw_urlsplit
 
-SWITCHES = [
-    {'id': 'rating-intervals', 'name': 'When it comes back',
-     'description': 'Each rating button shows how long until the card can come back (Anki-style); icons become a quiet colour ramp.',
-     'default': False, 'issues': ['humanitylabs-org/mindfeed#10']},
-]
+SWITCHES = []
 _SW_CONTRACT = 'wizard.app-switches/1'
 _SW_ROUTE = _sw_re.compile(r'(?:/[a-z0-9][a-z0-9-]{0,62})?/api/switches/?')
 _SW_LOCAL = {'localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0'}

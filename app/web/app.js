@@ -69,8 +69,8 @@
     return F.cards.find(c => !c.rating) || null;
   }
 
-  // mindfeed#10 (switch mindfeed:rating-intervals): each rating button says when the card can come back, from the
-  // server's gaps (days, a minimum: "not before", never a date). Off: the buttons stay exactly as before.
+  // mindfeed#10: each rating button says when the card can come back, from the server's gaps (days, a minimum:
+  // "not before", never a date).
   function gapText(d) {
     if (d === null || d === undefined) return 'Never';
     if (d < 1) { const h = Math.max(1, Math.round(d * 24)); return `${h} h`; }
@@ -79,11 +79,9 @@
     return `${Math.round(d / 365 * 2) / 2} yr`;
   }
   function paintIntervals() {
-    const on = !!(F.switches && F.switches['rating-intervals']) && !!F.gaps;
-    document.documentElement.toggleAttribute('data-intervals', on);
+    if (!F.gaps) return;
     document.querySelectorAll('#scale [data-rate]').forEach(b => {
       let g = b.querySelector('.gap');
-      if (!on) { g?.remove(); b.removeAttribute('aria-label'); return; }
       if (!g) { g = document.createElement('small'); g.className = 'gap'; b.appendChild(g); }
       const d = F.gaps[b.dataset.rate], t = gapText(d);
       g.textContent = t;
