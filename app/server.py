@@ -195,9 +195,6 @@ from pathlib import Path as _SwPath
 from urllib.parse import urlsplit as _sw_urlsplit
 
 SWITCHES = [
-    {'id': 'rating-intervals', 'name': 'When it comes back',
-     'description': 'Each rating button shows how long until the card can come back (Anki-style); icons become a quiet colour ramp.',
-     'default': False, 'issues': ['humanitylabs-org/mindfeed#10']},
     {'id': 'header-stop', 'name': 'Stop from the top',
      'description': 'In keep-going mode the Stop for now row goes: a back button at the top left ends the run and the rating buttons sit at the bottom.',
      'default': False, 'issues': ['humanitylabs-org/mindfeed#12']},

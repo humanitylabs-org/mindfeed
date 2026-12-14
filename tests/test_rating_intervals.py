@@ -1,8 +1,8 @@
-"""Rating buttons say when the card comes back (mindfeed#10, switch mindfeed:rating-intervals).
+"""Rating buttons say when the card comes back (mindfeed#10). Switch removed (switch-default): this is now the
+only behaviour, for everyone, always on.
 
-The today/feed response carries the schedule's gaps (days, None = never) from GAP, so the page never hard-codes them,
-and the page learns the owner's switch state from today/status. The switch itself is wizard.app-switches/1, off by
-default, owner only. Run: python3 -m unittest tests/test_rating_intervals.py
+The today/feed response carries the schedule's gaps (days, None = never) from GAP, so the page never hard-codes
+them. Run: python3 -m unittest tests/test_rating_intervals.py
 """
 import json
 import os
@@ -34,7 +34,10 @@ class GapsFollowTheSchedule(unittest.TestCase):
                 self.assertEqual(feed.today("2026-12-14")["gaps"], {"1": None, "2": 90, "3": 7, "4": 0.25})
 
 
-class SwitchEndpoint(unittest.TestCase):
+class SwitchEndpointNoLongerCarriesRatingIntervals(unittest.TestCase):
+    """mindfeed#10 is now switch-default: the endpoint still works (for other switches, e.g. header-stop,
+    mindfeed#12), but rating-intervals is gone from it."""
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR"))
@@ -68,31 +71,16 @@ class SwitchEndpoint(unittest.TestCase):
             with e:
                 return e.code, json.loads(e.read())
 
-    def test_off_by_default_linked_to_the_issue_and_flipped_by_the_owner(self):
+    def test_rating_intervals_is_not_a_switch_any_more(self):
         code, doc = self.call("/api/switches", headers=OWNER)
         self.assertEqual(code, 200)
         self.assertEqual(doc["contract"], "wizard.app-switches/1")
-        sw = {s["id"]: s for s in doc["switches"]}["rating-intervals"]
-        self.assertFalse(sw["on"]); self.assertFalse(sw["default"])
-        self.assertEqual(sw["issues"], ["humanitylabs-org/mindfeed#10"])
-        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], False)
-        hs = {s["id"]: s for s in doc["switches"]}["header-stop"]  # mindfeed#12
-        self.assertFalse(hs["on"]); self.assertFalse(hs["default"])
-        self.assertEqual(hs["issues"], ["humanitylabs-org/mindfeed#12"])
-        self.assertEqual(self.call("/api/today")[1]["switches"]["header-stop"], False)
+        self.assertNotIn("rating-intervals", {s["id"] for s in doc["switches"]})
+        self.assertNotIn("rating-intervals", self.call("/api/today")[1]["switches"])
+        self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": True}, OWNER)[0], 404)
 
-        self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": True})[0], 403)
-        self.assertEqual(self.call("/api/switches", {"id": "nope", "on": True}, OWNER)[0], 404)
-        code, doc = self.call("/api/switches", {"id": "rating-intervals", "on": True}, OWNER)
-        self.assertEqual(code, 200)
-        self.assertTrue({s["id"]: s for s in doc["switches"]}["rating-intervals"]["on"])
-        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], True)
-        self.assertEqual(self.call("/api/status")[1]["switches"]["rating-intervals"], True)
-        self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": False}, OWNER)[0], 200)
-        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], False)
-
-    def test_box_local_callers_cannot_see_or_flip_switches(self):
-        self.assertEqual(self.call("/api/switches", headers={"X-Wizard-Switch": "1"})[0], 403)
+    def test_the_gaps_show_with_no_switch_to_flip(self):
+        self.assertEqual(self.call("/api/today")[1]["gaps"], {"1": None, "2": 45, "3": 12, "4": 4})
 
 
 if __name__ == "__main__":

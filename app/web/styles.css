@@ -55,24 +55,17 @@ a.attr:active { color: var(--accent); }
 .err { text-align: center; color: var(--ink-3); }
 
 .scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding-top: 12px; }
-.scale button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 2px 11px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 12px; line-height: 1.15; transition: transform .08s; }
-.scale button i { font-style: normal; font-size: 17px; color: var(--ink-3); }
+.scale button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 13px 2px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 12px; line-height: 1.15; transition: transform .08s; }
 .scale button:active { transform: scale(.95); }
-.scale button[data-rate="4"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--ink); }
-.scale button[data-rate="4"] i { color: var(--accent); }
-.scale button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-/* mindfeed#10 (switch mindfeed:rating-intervals): no icons; a quiet ramp on the skin's accent from Not for me (muted) to
-   On point (strongest), and a second line saying when the card can come back. */
-html[data-intervals] .scale button i { display: none; }
-html[data-intervals] .scale button { gap: 4px; padding: 13px 2px 12px; }
-html[data-intervals] .scale .gap { font-size: 11px; line-height: 1.15; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-html[data-intervals] .scale button[data-rate="1"] { color: var(--ink-3); }
-html[data-intervals] .scale button[data-rate="2"] { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 14%, var(--line)); }
-html[data-intervals] .scale button[data-rate="3"] { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--ink); }
-html[data-intervals] .scale button[data-rate="4"] { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); color: var(--ink); }
-html[data-intervals] .scale button[data-rate="4"] .gap { color: color-mix(in srgb, var(--accent) 70%, var(--ink-2)); }
-html[data-intervals] .scale button.on { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
-html[data-intervals] .scale button.on .gap { color: var(--ink-2); }
+.scale .gap { font-size: 11px; line-height: 1.15; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* mindfeed#10: no icons; a quiet ramp on the skin's accent from Not for me (muted) to On point (strongest). */
+.scale button[data-rate="1"] { color: var(--ink-3); }
+.scale button[data-rate="2"] { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 14%, var(--line)); }
+.scale button[data-rate="3"] { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--ink); }
+.scale button[data-rate="4"] { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); color: var(--ink); }
+.scale button[data-rate="4"] .gap { color: color-mix(in srgb, var(--accent) 70%, var(--ink-2)); }
+.scale button.on { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.scale button.on .gap { color: var(--ink-2); }
 #stop { min-height: 44px; margin-top: 4px; color: var(--ink-2); font-size: 13px; }
 /* mindfeed#12 (switch mindfeed:header-stop): top-left back that ends a keep-going run. */
 .back { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -10px 6px -10px -8px; padding: 0 6px 0 2px; color: var(--ink-2); font-size: 13.5px; white-space: nowrap; flex: none; }
