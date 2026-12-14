@@ -67,7 +67,7 @@ Emptiness wrongly grasped is like a snake wrongly held.
 - `POST api/cards {text, title?, attribution?, domain?, kind?: idea|quote, note?, added_by?, id?}` · add or update a card (same `id` updates)
 - `POST api/cards/archive {id}`
 - `GET api/saved-text` · `{schema: "wizard.saved-text/1", name}`: MindFeed takes words saved from Wizard's text selection menu (wizard-ux#2186)
-- `GET/POST api/switches` · owner feature switches (`wizard.app-switches/1`, off by default): `rating-intervals` (mindfeed#10) shows on each rating button when the card comes back, icons replaced by a colour ramp
+- `GET/POST api/switches` · owner feature switches (`wizard.app-switches/1`, off by default): `rating-intervals` (mindfeed#10) shows on each rating button when the card comes back, icons replaced by a colour ramp; `header-stop` (mindfeed#12) ends a keep-going run from a top-left back button instead of the Stop for now row, so the rating buttons sit at the bottom
 - `POST api/saved-text {text, source: {url?, title?, agent?}}` · the exact words become a quote card by that agent, its attribution linking back to the chat. Needs the box Origin and `X-Wizard-Save: 1`. Test: `python3 -m unittest tests/test_saved_text.py`
 
 Browser POSTs must be same-origin or listed in `MINDFEED_ORIGINS`; local callers without an Origin header (agents, scripts) are allowed. Put the app behind your private gateway.

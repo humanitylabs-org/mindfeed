@@ -75,17 +75,21 @@ class SwitchEndpoint(unittest.TestCase):
         sw = {s["id"]: s for s in doc["switches"]}["rating-intervals"]
         self.assertFalse(sw["on"]); self.assertFalse(sw["default"])
         self.assertEqual(sw["issues"], ["humanitylabs-org/mindfeed#10"])
-        self.assertEqual(self.call("/api/today")[1]["switches"], {"rating-intervals": False})
+        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], False)
+        hs = {s["id"]: s for s in doc["switches"]}["header-stop"]  # mindfeed#12
+        self.assertFalse(hs["on"]); self.assertFalse(hs["default"])
+        self.assertEqual(hs["issues"], ["humanitylabs-org/mindfeed#12"])
+        self.assertEqual(self.call("/api/today")[1]["switches"]["header-stop"], False)
 
         self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": True})[0], 403)
         self.assertEqual(self.call("/api/switches", {"id": "nope", "on": True}, OWNER)[0], 404)
         code, doc = self.call("/api/switches", {"id": "rating-intervals", "on": True}, OWNER)
         self.assertEqual(code, 200)
-        self.assertTrue(doc["switches"][0]["on"])
-        self.assertEqual(self.call("/api/today")[1]["switches"], {"rating-intervals": True})
-        self.assertEqual(self.call("/api/status")[1]["switches"], {"rating-intervals": True})
+        self.assertTrue({s["id"]: s for s in doc["switches"]}["rating-intervals"]["on"])
+        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], True)
+        self.assertEqual(self.call("/api/status")[1]["switches"]["rating-intervals"], True)
         self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": False}, OWNER)[0], 200)
-        self.assertEqual(self.call("/api/today")[1]["switches"], {"rating-intervals": False})
+        self.assertEqual(self.call("/api/today")[1]["switches"]["rating-intervals"], False)
 
     def test_box_local_callers_cannot_see_or_flip_switches(self):
         self.assertEqual(self.call("/api/switches", headers={"X-Wizard-Switch": "1"})[0], 403)
