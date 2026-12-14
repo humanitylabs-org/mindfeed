@@ -69,7 +69,30 @@
     return F.cards.find(c => !c.rating) || null;
   }
 
+  // mindfeed#10 (switch mindfeed:rating-intervals): each rating button says when the card can come back, from the
+  // server's gaps (days, a minimum: "not before", never a date). Off: the buttons stay exactly as before.
+  function gapText(d) {
+    if (d === null || d === undefined) return 'Never';
+    if (d < 1) { const h = Math.max(1, Math.round(d * 24)); return `${h} h`; }
+    if (d < 60) { const n = Math.round(d); return `${n} day${n === 1 ? '' : 's'}`; }
+    if (d < 365) return `${Math.round(d / 30 * 2) / 2} mo`;
+    return `${Math.round(d / 365 * 2) / 2} yr`;
+  }
+  function paintIntervals() {
+    const on = !!(F.switches && F.switches['rating-intervals']) && !!F.gaps;
+    document.documentElement.toggleAttribute('data-intervals', on);
+    document.querySelectorAll('#scale [data-rate]').forEach(b => {
+      let g = b.querySelector('.gap');
+      if (!on) { g?.remove(); b.removeAttribute('aria-label'); return; }
+      if (!g) { g = document.createElement('small'); g.className = 'gap'; b.appendChild(g); }
+      const d = F.gaps[b.dataset.rate], t = gapText(d);
+      g.textContent = t;
+      b.setAttribute('aria-label', `${LABEL[b.dataset.rate]}, ${d === null || d === undefined ? 'never comes back' : `comes back in ${t} or later`}`);
+    });
+  }
+
   function paint() {
+    paintIntervals();
     const goal = F.goal, n = F.rated >= goal && !current() ? 0 : Math.min(Math.max(goal, F.cards.length), goal + 4);
     $('#prog').innerHTML = `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${F.cards[i]?.rating ? 'on' : ''}${F.cards[i] && F.cards[i].id === current()?.id ? ' cur' : ''}${i >= goal ? ' extra' : ''}"></i>`).join('')}</span><span class="cnt">${F.rated < goal ? `${F.rated} of ${goal}` : `${F.rated} today`}</span>`;
     const c = current();
@@ -150,6 +173,6 @@
       }
     });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && F && F.day) api('status').then(s => { if (s.day !== F.day) load(); }).catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && F && F.day) api('status').then(s => { if (s.day !== F.day) load(); else if (s.switches && JSON.stringify(s.switches) !== JSON.stringify(F.switches)) { F.switches = s.switches; paintIntervals(); } }).catch(() => {}); });
   load();
 })();

@@ -30,6 +30,11 @@ LABELS = {4: "On point", 3: "Resonant", 2: "Not so much", 1: "Not for me"}
 LOCK = threading.RLock()
 
 
+def gaps() -> dict[str, float | None]:
+    """Days before a card rated r can come back (a minimum: the picker only skips cards not yet due); None = never."""
+    return {str(r): GAP.get(r) for r in sorted(LABELS)}
+
+
 def now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
@@ -277,6 +282,7 @@ class Feed:
             for it in pool.values():
                 by_src[it.get("source_label") or it["source"]] = by_src.get(it.get("source_label") or it["source"], 0) + 1
         return {"day": day, "cards": cards, "rated": rated, "goal": GOAL, "done": rated >= GOAL, "labels": LABELS,
+                "gaps": gaps(),
                 "more_available": left, "pool": {"total": len(pool), "by_source": by_src,
                                                   "retired": sum(1 for i in pool if self.last(s, i)[0] == 1)}}
 
