@@ -89,13 +89,23 @@
     });
   }
 
+  // mindfeed#12 (switch mindfeed:header-stop): the keep-going run ends from a back button at the top left of the
+  // header instead of a full-width row under the rating buttons, so the buttons sit at the bottom. Off: as before.
+  function paintStop() {
+    const c = current(), show = !!c && continuing && !reopen, top = !!(F.switches && F.switches['header-stop']);
+    $('#stop').hidden = !show || top;
+    const b = $('#back'), h = $('.top'); b.hidden = !show || !top;
+    h.classList.toggle('with-back', !b.hidden); b.classList.remove('compact');
+    if (!b.hidden && h.scrollWidth > h.clientWidth + 1) b.classList.add('compact');
+  }
+
   function paint() {
     paintIntervals();
     const goal = F.goal, n = F.rated >= goal && !current() ? 0 : Math.min(Math.max(goal, F.cards.length), goal + 4);
     $('#prog').innerHTML = `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${F.cards[i]?.rating ? 'on' : ''}${F.cards[i] && F.cards[i].id === current()?.id ? ' cur' : ''}${i >= goal ? ' extra' : ''}"></i>`).join('')}</span><span class="cnt">${F.rated < goal ? `${F.rated} of ${goal}` : `${F.rated} today`}</span>`;
     const c = current();
     $('#done').hidden = !!c; $('#stage').hidden = !c; $('#scale').hidden = !c;
-    $('#stop').hidden = !c || !continuing || !!reopen;
+    paintStop();
     if (c) {
       $('#stage').innerHTML = cardHTML(c);
       $('#stage').scrollTop = 0;
@@ -140,7 +150,7 @@
     }
     const ro = e.target.closest('[data-reopen]');
     if (ro) { enterReopen(ro.dataset.reopen); return; }
-    if (e.target.closest('#stop')) { stop(); return; }
+    if (e.target.closest('#stop, #back')) { stop(); return; }
     if (e.target.closest('#more') && !busy) {
       busy = true;
       const button = $('#more'); button.disabled = true; button.textContent = 'Loading…';
@@ -171,6 +181,7 @@
       }
     });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && F && F.day) api('status').then(s => { if (s.day !== F.day) load(); else if (s.switches && JSON.stringify(s.switches) !== JSON.stringify(F.switches)) { F.switches = s.switches; paintIntervals(); } }).catch(() => {}); });
+  addEventListener('resize', () => { if (F && F.day) paintStop(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && F && F.day) api('status').then(s => { if (s.day !== F.day) load(); else if (s.switches && JSON.stringify(s.switches) !== JSON.stringify(F.switches)) { F.switches = s.switches; paintIntervals(); paintStop(); } }).catch(() => {}); });
   load();
 })();
