@@ -183,6 +183,7 @@
       }
     });
   }
+  addEventListener('resize', () => { if (F && F.day) paintStop(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && F && F.day) api('status').then(s => { if (s.day !== F.day) load(); else if (s.switches && JSON.stringify(s.switches) !== JSON.stringify(F.switches)) { F.switches = s.switches; paintIntervals(); paintStop(); } }).catch(() => {}); });
   load();
 })();
