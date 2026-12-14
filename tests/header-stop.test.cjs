@@ -1,6 +1,6 @@
 'use strict';
-// mindfeed#12 (switch mindfeed:header-stop): in keep-going mode the Stop for now row goes and a top-left back button
-// ends the run instead; off, the page is as before. Run: node --test tests/header-stop.test.cjs
+// mindfeed#12 is now switch-default: in keep-going mode the Stop for now row is gone and a top-left back button ends
+// the run instead, the only behaviour, for everyone, always on. Run: node --test tests/header-stop.test.cjs
 const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const web = path.join(__dirname, '..', 'app', 'web');
 const js = fs.readFileSync(path.join(web, 'app.js'), 'utf8');
@@ -15,36 +15,35 @@ function el() {
     classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c),
       toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } };
 }
-function run({ card = true, continuing = false, reopen = null, on = false, crowded = false }) {
-  const dom = { '#stop': el(), '#back': el(), '.top': el() };
+function run({ card = true, continuing = false, reopen = null, crowded = false }) {
+  const dom = { '#back': el(), '.top': el() };
   if (crowded) dom['.top'].scrollWidth = 400;
-  const F = { switches: { 'header-stop': on } };
-  new Function('$', 'current', 'F', 'continuing', 'reopen', `${src}; paintStop();`)(s => dom[s], () => (card ? {} : null), F, continuing, reopen);
-  return { stop: !dom['#stop'].hidden, back: !dom['#back'].hidden, compact: dom['#back'].classList.contains('compact') };
+  new Function('$', 'current', 'F', 'continuing', 'reopen', `${src}; paintStop();`)(s => dom[s], () => (card ? {} : null), {}, continuing, reopen);
+  return { back: !dom['#back'].hidden, compact: dom['#back'].classList.contains('compact') };
 }
 
-test('switch off: the Stop for now row shows exactly as before and no back button', () => {
-  assert.deepEqual(run({ continuing: true }), { stop: true, back: false, compact: false });
-  assert.deepEqual(run({ continuing: false }), { stop: false, back: false, compact: false });
-  assert.deepEqual(run({ continuing: true, reopen: 'x' }), { stop: false, back: false, compact: false });
+test('no switch to flip: the Stop for now row is gone from the markup', () => {
+  assert.doesNotMatch(html, /id="stop"/);
+  assert.doesNotMatch(css, /#stop\b/);
+  assert.doesNotMatch(js, /#stop/);
 });
 
-test('switch on: keep-going shows the header back instead of the row; daily mode shows neither', () => {
-  assert.deepEqual(run({ on: true, continuing: true }), { stop: false, back: true, compact: false });
-  assert.deepEqual(run({ on: true, continuing: false }), { stop: false, back: false, compact: false });
-  assert.deepEqual(run({ on: true, continuing: true, reopen: 'x' }), { stop: false, back: false, compact: false });
-  assert.deepEqual(run({ on: true, continuing: true, card: false }), { stop: false, back: false, compact: false });
+test('daily mode shows no back control; keep-going shows it, reopen and no-card do not', () => {
+  assert.deepEqual(run({ continuing: false }), { back: false, compact: false });
+  assert.deepEqual(run({ continuing: true }), { back: true, compact: false });
+  assert.deepEqual(run({ continuing: true, reopen: 'x' }), { back: false, compact: false });
+  assert.deepEqual(run({ continuing: true, card: false }), { back: false, compact: false });
 });
 
-test('switch on, crowded header: chevron only, still named Stop for now', () => {
-  assert.deepEqual(run({ on: true, continuing: true, crowded: true }), { stop: false, back: true, compact: true });
+test('crowded header: chevron only, still named Stop for now', () => {
+  assert.deepEqual(run({ continuing: true, crowded: true }), { back: true, compact: true });
   assert.match(html, /<button type="button" class="back" id="back" aria-label="Stop for now" hidden>/);
   assert.ok(html.indexOf('id="back"') < html.indexOf('class="brand"'), 'back sits before the MindFeed name');
   assert.match(css, /\.back\.compact span \{ display: none; \}/);
 });
 
-test('the back button stops the run like the old row; the switch is off by default and linked', () => {
-  assert.match(js, /e\.target\.closest\('#stop, #back'\)\) \{ stop\(\); return; \}/);
-  assert.match(server, /'id': 'header-stop'[\s\S]*?'default': False, 'issues': \['humanitylabs-org\/mindfeed#12'\]/);
+test('the back button stops the run; no switch is left in server.py', () => {
+  assert.match(js, /e\.target\.closest\('#back'\)\) \{ stop\(\); return; \}/);
+  assert.doesNotMatch(server, /header-stop/);
   assert.doesNotMatch(css.match(/\.back \{[^}]*\}/)[0], /#[0-9a-f]{3,6}\b/i, 'colours come from skin variables');
 });

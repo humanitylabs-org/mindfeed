@@ -89,12 +89,11 @@
     });
   }
 
-  // mindfeed#12 (switch mindfeed:header-stop): the keep-going run ends from a back button at the top left of the
-  // header instead of a full-width row under the rating buttons, so the buttons sit at the bottom. Off: as before.
+  // mindfeed#12: the keep-going run ends from a back button at the top left of the header instead of a full-width
+  // row under the rating buttons, so the buttons sit at the bottom.
   function paintStop() {
-    const c = current(), show = !!c && continuing && !reopen, top = !!(F.switches && F.switches['header-stop']);
-    $('#stop').hidden = !show || top;
-    const b = $('#back'), h = $('.top'); b.hidden = !show || !top;
+    const c = current(), show = !!c && continuing && !reopen;
+    const b = $('#back'), h = $('.top'); b.hidden = !show;
     h.classList.toggle('with-back', !b.hidden); b.classList.remove('compact');
     if (!b.hidden && h.scrollWidth > h.clientWidth + 1) b.classList.add('compact');
   }
@@ -150,7 +149,7 @@
     }
     const ro = e.target.closest('[data-reopen]');
     if (ro) { enterReopen(ro.dataset.reopen); return; }
-    if (e.target.closest('#stop, #back')) { stop(); return; }
+    if (e.target.closest('#back')) { stop(); return; }
     if (e.target.closest('#more') && !busy) {
       busy = true;
       const button = $('#more'); button.disabled = true; button.textContent = 'Loading…';

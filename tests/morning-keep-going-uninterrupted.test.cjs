@@ -51,7 +51,7 @@ test('fresh morning resets the initial checkpoint', async () => {
 });
 test('explicit Stop and Back return to summary, preserve pending card, and can resume', async () => {
   const m = model(), ui = await boot(m); await firstThree(ui); await ui.click('#more');
-  await ui.click('#stop'); assert.equal(ui.done(), true); assert.equal(ui.shown(), null);
+  await ui.click('#back'); assert.equal(ui.done(), true); assert.equal(ui.shown(), null);
   const resumed = await boot(m, ui.saved); assert.equal(resumed.done(), true);
   const before = m.requests.filter(p => p === 'more').length;
   await resumed.click('#more'); assert.equal(resumed.shown(), 'qa-4'); assert.equal(m.requests.filter(p => p === 'more').length, before);
