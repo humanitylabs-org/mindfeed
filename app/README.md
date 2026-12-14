@@ -58,8 +58,8 @@ Emptiness wrongly grasped is like a snake wrongly held.
 
 ## API (under the base path)
 
-- `GET api/today` · today's cards, progress, pool counts
-- `GET api/status` · `{day, rated, goal, done}` (used by Morning to tick its step)
+- `GET api/today` · today's cards, progress, pool counts, `gaps` (days before a card rated 1-4 can come back; `null` = never) and `switches`
+- `GET api/status` · `{day, rated, goal, done, switches}` (used by Morning to tick its step)
 - `GET api/days` · days with the goal met
 - `GET api/cards` · the whole library
 - `POST api/rate {id, r}` · r = 1..4
@@ -67,6 +67,7 @@ Emptiness wrongly grasped is like a snake wrongly held.
 - `POST api/cards {text, title?, attribution?, domain?, kind?: idea|quote, note?, added_by?, id?}` · add or update a card (same `id` updates)
 - `POST api/cards/archive {id}`
 - `GET api/saved-text` · `{schema: "wizard.saved-text/1", name}`: MindFeed takes words saved from Wizard's text selection menu (wizard-ux#2186)
+- `GET/POST api/switches` · owner feature switches (`wizard.app-switches/1`, off by default): `rating-intervals` (mindfeed#10) shows on each rating button when the card comes back, icons replaced by a colour ramp
 - `POST api/saved-text {text, source: {url?, title?, agent?}}` · the exact words become a quote card by that agent, its attribution linking back to the chat. Needs the box Origin and `X-Wizard-Save: 1`. Test: `python3 -m unittest tests/test_saved_text.py`
 
 Browser POSTs must be same-origin or listed in `MINDFEED_ORIGINS`; local callers without an Origin header (agents, scripts) are allowed. Put the app behind your private gateway.
