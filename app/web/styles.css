@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .brand { display: flex; gap: 8px; align-items: center; font-size: 16px; letter-spacing: .01em; }
 .glyph { color: var(--accent); font-size: 18px; }
 html[data-wz-hosted][data-presentation="window"] .brand { visibility: hidden; }
-.prog { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 12.5px; }
+.prog { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 12.5px; }
 .dots { display: flex; gap: 5px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink-3); }
 .dots i.extra { width: 6px; height: 6px; align-self: center; }
@@ -74,6 +74,14 @@ html[data-intervals] .scale button[data-rate="4"] .gap { color: color-mix(in srg
 html[data-intervals] .scale button.on { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
 html[data-intervals] .scale button.on .gap { color: var(--ink-2); }
 #stop { min-height: 44px; margin-top: 4px; color: var(--ink-2); font-size: 13px; }
+/* mindfeed#12 (switch mindfeed:header-stop): top-left back that ends a keep-going run. */
+.back { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -10px 6px -10px -8px; padding: 0 6px 0 2px; color: var(--ink-2); font-size: 13.5px; white-space: nowrap; flex: none; }
+.back svg { flex: none; }
+.back:active { color: var(--ink); }
+.back.compact span { display: none; }
+.top.with-back > * { flex: none; }
+.top.with-back .cnt { white-space: nowrap; }
+.back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
 
 .done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 0 6px; }
 .done[hidden] { display: none; }
