@@ -86,7 +86,7 @@ let origin, activePage;
       for (let i = 4; i <= 7; i++) { await press(fr.locator(`[data-rate="${i % 4 + 1}"]`)); await shown(fr, `qa-${i + 1}`, `${mode} finishing ${i} auto-opens ${i + 1}, no checkpoint`); }
       await shot(p, mode + '-nebula-eighth-uninterrupted');
       await fr.evaluate(() => location.reload()); await shown(fr, 'qa-8', `${mode} reload resumes eighth`); await press(fr.locator('[data-rate="3"]')); await shown(fr, 'qa-9', `${mode} reload preserves uninterrupted choice`);
-      await press(fr.locator('#stop')); await summary(fr, `${mode} Stop returns to recap`);
+      await press(fr.locator('#back')); await summary(fr, `${mode} Stop returns to recap`);
       await fr.evaluate(() => location.reload()); await summary(fr, `${mode} stopped reload stays stopped`);
       await press(fr.locator('#more')); await shown(fr, 'qa-9', `${mode} resume keeps queued card`);
       const back = await p.evaluate(() => { const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('/mindfeed/')); return WizAppServices.back(f); });

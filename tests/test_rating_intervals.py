@@ -35,8 +35,8 @@ class GapsFollowTheSchedule(unittest.TestCase):
 
 
 class SwitchEndpointNoLongerCarriesRatingIntervals(unittest.TestCase):
-    """mindfeed#10 is now switch-default: the endpoint still works (for other switches, e.g. header-stop,
-    mindfeed#12), but rating-intervals is gone from it."""
+    """mindfeed#10 and mindfeed#12 are both switch-default now: the endpoint still works, but carries no
+    switches at all."""
 
     @classmethod
     def setUpClass(cls):
@@ -75,9 +75,13 @@ class SwitchEndpointNoLongerCarriesRatingIntervals(unittest.TestCase):
         code, doc = self.call("/api/switches", headers=OWNER)
         self.assertEqual(code, 200)
         self.assertEqual(doc["contract"], "wizard.app-switches/1")
+        self.assertEqual(doc["switches"], [])
         self.assertNotIn("rating-intervals", {s["id"] for s in doc["switches"]})
+        self.assertNotIn("header-stop", {s["id"] for s in doc["switches"]})
         self.assertNotIn("rating-intervals", self.call("/api/today")[1]["switches"])
+        self.assertNotIn("header-stop", self.call("/api/today")[1]["switches"])
         self.assertEqual(self.call("/api/switches", {"id": "rating-intervals", "on": True}, OWNER)[0], 404)
+        self.assertEqual(self.call("/api/switches", {"id": "header-stop", "on": True}, OWNER)[0], 404)
 
     def test_the_gaps_show_with_no_switch_to_flip(self):
         self.assertEqual(self.call("/api/today")[1]["gaps"], {"1": None, "2": 45, "3": 12, "4": 4})

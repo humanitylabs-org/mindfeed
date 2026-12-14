@@ -194,11 +194,7 @@ import time as _sw_time
 from pathlib import Path as _SwPath
 from urllib.parse import urlsplit as _sw_urlsplit
 
-SWITCHES = [
-    {'id': 'header-stop', 'name': 'Stop from the top',
-     'description': 'In keep-going mode the Stop for now row goes: a back button at the top left ends the run and the rating buttons sit at the bottom.',
-     'default': False, 'issues': ['humanitylabs-org/mindfeed#12']},
-]
+SWITCHES = []
 _SW_CONTRACT = 'wizard.app-switches/1'
 _SW_ROUTE = _sw_re.compile(r'(?:/[a-z0-9][a-z0-9-]{0,62})?/api/switches/?')
 _SW_LOCAL = {'localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0'}
